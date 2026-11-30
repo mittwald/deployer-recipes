@@ -200,6 +200,40 @@ class AppRecipeTest extends TestCase
         get('mittwald_project_uuid');
     }
 
+    public function testFlushOpcacheForcesInvalidationOfDeployPath(): void
+    {
+        AppRecipe::discover();
+
+        $commands = [];
+
+        // The SSH client class was moved to a different namespace in Deployer 8.
+        $sshClientClass = class_exists(\Deployer\Ssh\SshClient::class)
+            ? \Deployer\Ssh\SshClient::class
+            : \Deployer\Component\Ssh\Client::class;
+
+        $sshClient                      = $this->createMock($sshClientClass);
+        $this->fixture->depl->sshClient = $sshClient;
+
+        $sshClient->expects($this->atLeastOnce())
+            ->method('run')
+            ->willReturnCallback(function ($host, string $command, $params = null) use (&$commands): string {
+                $commands[] = $command;
+
+                if (preg_match('/then echo (\+[a-z]+); fi$/', $command, $matches) === 1) {
+                    return $matches[1];
+                }
+
+                return '';
+            });
+
+        AppRecipe::flushOpcache();
+
+        $this->assertContains(
+            '/html/foo/bin/cachetool.phar opcache:invalidate:scripts --fcgi=127.0.0.1:9000 --force /html/foo',
+            $commands
+        );
+    }
+
     private function buildProjectListItem(string $id, string $shortId): ProjectListItem
     {
         return new ProjectListItem(

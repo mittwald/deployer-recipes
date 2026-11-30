@@ -214,7 +214,7 @@ class AppRecipe
             run("chmod +x {{ mittwald_local_bin }}/cachetool.phar");
         }
 
-        run('{{ mittwald_local_bin }}//cachetool.phar opcache:invalidate:scripts --fcgi=127.0.0.1:9000 {{ deploy_path }}');
+        run('{{ mittwald_local_bin }}/cachetool.phar opcache:invalidate:scripts --fcgi=127.0.0.1:9000 --force {{ deploy_path }}');
         info("opcache flushed");
     }
 
