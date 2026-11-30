@@ -200,6 +200,35 @@ class AppRecipeTest extends TestCase
         get('mittwald_project_uuid');
     }
 
+    public function testFlushOpcacheForcesInvalidationOfDeployPath(): void
+    {
+        AppRecipe::discover();
+
+        $commands = [];
+
+        $sshClient                      = $this->createMock(\Deployer\Component\Ssh\Client::class);
+        $this->fixture->depl->sshClient = $sshClient;
+
+        $sshClient->expects($this->atLeastOnce())
+            ->method('run')
+            ->willReturnCallback(function ($host, string $command, array $config = []) use (&$commands): string {
+                $commands[] = $command;
+
+                if (preg_match('/then echo (\+[a-z]+); fi$/', $command, $matches) === 1) {
+                    return $matches[1];
+                }
+
+                return '';
+            });
+
+        AppRecipe::flushOpcache();
+
+        $this->assertContains(
+            '/html/foo/bin/cachetool.phar opcache:invalidate:scripts --fcgi=127.0.0.1:9000 --force /html/foo',
+            $commands
+        );
+    }
+
     private function buildProjectListItem(string $id, string $shortId): ProjectListItem
     {
         return new ProjectListItem(
