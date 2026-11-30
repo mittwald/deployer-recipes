@@ -206,12 +206,17 @@ class AppRecipeTest extends TestCase
 
         $commands = [];
 
-        $sshClient                      = $this->createMock(\Deployer\Component\Ssh\Client::class);
+        // The SSH client class was moved to a different namespace in Deployer 8.
+        $sshClientClass = class_exists(\Deployer\Ssh\SshClient::class)
+            ? \Deployer\Ssh\SshClient::class
+            : \Deployer\Component\Ssh\Client::class;
+
+        $sshClient                      = $this->createMock($sshClientClass);
         $this->fixture->depl->sshClient = $sshClient;
 
         $sshClient->expects($this->atLeastOnce())
             ->method('run')
-            ->willReturnCallback(function ($host, string $command, array $config = []) use (&$commands): string {
+            ->willReturnCallback(function ($host, string $command, $params = null) use (&$commands): string {
                 $commands[] = $command;
 
                 if (preg_match('/then echo (\+[a-z]+); fi$/', $command, $matches) === 1) {
