@@ -15,7 +15,6 @@ use Mittwald\ApiClient\Generated\V2\Clients\Customer\CustomerClient;
 use Mittwald\ApiClient\Generated\V2\Clients\Database\DatabaseClient;
 use Mittwald\ApiClient\Generated\V2\Clients\Domain\DomainClient;
 use Mittwald\ApiClient\Generated\V2\Clients\File\FileClient;
-use Mittwald\ApiClient\Generated\V2\Clients\LeadFyndr\LeadFyndrClient;
 use Mittwald\ApiClient\Generated\V2\Clients\License\LicenseClient;
 use Mittwald\ApiClient\Generated\V2\Clients\Mail\MailClient;
 use Mittwald\ApiClient\Generated\V2\Clients\Marketplace\MarketplaceClient;
@@ -54,7 +53,6 @@ class MockClient implements Client
     public RelocationClient|MockObject $relocation;
     public MarketplaceClient|MockObject $marketplace;
     public MiscClient|MockObject $misc;
-    public LeadFyndrClient|MockObject $leadFyndr;
     public LicenseClient|MockObject $license;
     public AIHostingClient|MockObject $aiHosting;
 
@@ -81,7 +79,6 @@ class MockClient implements Client
         $this->relocation = (new MockBuilder($test, RelocationClient::class))->getMock();
         $this->marketplace = (new MockBuilder($test, MarketplaceClient::class))->getMock();
         $this->misc = (new MockBuilder($test, MiscClient::class))->getMock();
-        $this->leadFyndr = (new MockBuilder($test, LeadFyndrClient::class))->getMock();
         $this->license = (new MockBuilder($test, LicenseClient::class))->getMock();
         $this->aiHosting = (new MockBuilder($test, AIHostingClient::class))->getMock();
     }
@@ -189,11 +186,6 @@ class MockClient implements Client
     public function misc(): MiscClient
     {
         return $this->misc;
-    }
-
-    public function leadFyndr(): LeadFyndrClient
-    {
-        return $this->leadFyndr;
     }
 
     public function license(): LicenseClient
